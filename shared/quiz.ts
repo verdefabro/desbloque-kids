@@ -1,6 +1,6 @@
 /** Banco de preguntas del laboratorio. Cada una indica desde qué franja de edad aparece. */
-import type { AgeBand } from './types';
-import { rng, shuffle } from './rules';
+import type { AgeBand } from './types.js';
+import { rng, shuffle } from './rules.js';
 
 export interface Question { q: string; options: string[]; answer: number; min: AgeBand; topic: 'animales' | 'naturaleza' | 'comunidad' | 'ciencia' }
 

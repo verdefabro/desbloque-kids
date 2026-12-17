@@ -3,13 +3,13 @@
  * solo entran los uid de KIDS_ADMIN_UIDS o los que figuren activos en staff/{uid} (los asigna un administrador de kids).
  * Ninguna operación de acá devuelve datos de un niño: las estadísticas son contadores agregados.
  */
-import { CONTENT_KINDS, DEFAULT_FLAGS, FLAG_LABEL, validateContent, type ContentKind, type ContentOverride, type Flags } from '../../../shared/content';
-import { baseCatalog } from '../../../shared/content';
-import { getCatalog, invalidateCatalog } from '../domain/child';
-import { verifyGuardian } from '../lib/auth';
-import { HttpsError } from '../lib/http';
-import { newId } from '../lib/util';
-import type { Ctx } from './ctx';
+import { CONTENT_KINDS, DEFAULT_FLAGS, FLAG_LABEL, validateContent, type ContentKind, type ContentOverride, type Flags } from '../../../shared/content.js';
+import { baseCatalog } from '../../../shared/content.js';
+import { getCatalog, invalidateCatalog } from '../domain/child.js';
+import { verifyGuardian } from '../lib/auth.js';
+import { HttpsError } from '../lib/http.js';
+import { newId } from '../lib/util.js';
+import type { Ctx } from './ctx.js';
 
 async function adminOf(c: Ctx) {
   const g = await verifyGuardian(c.authorization);

@@ -2,9 +2,9 @@
  * Catálogo efectivo = catálogo base + cambios del panel administrativo (altas, ediciones y desactivaciones).
  * Las validaciones viven acá para que el servidor rechace cualquier contenido mal formado, venga de donde venga.
  */
-import { ACCESSORIES, CHARACTERS, EGGS, GAMES, HIDDEN, MISSIONS, PLACES } from './catalog';
-import type { Accessory, Character, EggType, GameMeta, HiddenObject, Mission, MissionStep, Place } from './types';
-import { AGE_BANDS, RARITIES, SLOTS } from './types';
+import { ACCESSORIES, CHARACTERS, EGGS, GAMES, HIDDEN, MISSIONS, PLACES } from './catalog.js';
+import type { Accessory, Character, EggType, GameMeta, HiddenObject, Mission, MissionStep, Place } from './types.js';
+import { AGE_BANDS, RARITIES, SLOTS } from './types.js';
 
 export type ContentKind = 'accessory' | 'egg' | 'mission' | 'place' | 'game' | 'character';
 export const CONTENT_KINDS: ContentKind[] = ['accessory', 'egg', 'mission', 'place', 'game', 'character'];

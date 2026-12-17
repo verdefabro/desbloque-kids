@@ -1,6 +1,6 @@
 /** Reglas de juego puras (sin E/S). El servidor las aplica; el navegador solo las usa para mostrar. */
-import type { Accessory, AgeBand, Rarity } from './types';
-import { RARITIES, RARITY_WEIGHT } from './types';
+import type { Accessory, AgeBand, Rarity } from './types.js';
+import { RARITIES, RARITY_WEIGHT } from './types.js';
 
 /** Fecha argentina (UTC-3, sin horario de verano) como AAAA-MM-DD. */
 export const todayKey = (now = Date.now()) => new Date(now - 3 * 3_600_000).toISOString().slice(0, 10);

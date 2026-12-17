@@ -1,5 +1,5 @@
 /** Política de retención: se borra lo inactivo. Perfiles sin uso en 18 meses, registros de auditoría de más de 12 meses y códigos vencidos. */
-import type { Store } from '../lib/store';
+import type { Store } from '../lib/store.js';
 
 export const RETENTION = { inactiveChildMonths: 18, auditMonths: 12 } as const;
 const MONTH = 30 * 24 * 3_600_000;

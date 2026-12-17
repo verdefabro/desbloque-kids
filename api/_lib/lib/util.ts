@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
-import type { Store, Doc } from './store';
-import { HttpsError } from './http';
+import type { Store, Doc } from './store.js';
+import { HttpsError } from './http.js';
 
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 export const newId = () => randomBytes(12).toString('base64url');

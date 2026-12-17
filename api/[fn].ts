@@ -1,6 +1,6 @@
 // Función serverless de Vercel: POST /api/<operación>
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { dispatch } from './_lib/dispatch';
+import { dispatch } from './_lib/dispatch.js';
 
 type VercelReq = IncomingMessage & { query: Record<string, string | string[]>; body?: unknown };
 

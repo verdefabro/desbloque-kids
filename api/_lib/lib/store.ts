@@ -3,7 +3,7 @@
  * - MemoryStore: desarrollo y pruebas.
  * - FirestoreStore: producción (proyecto de Firebase de kids, cuenta de servicio en KIDS_FIREBASE_SERVICE_ACCOUNT).
  */
-import { HttpsError } from './http';
+import { HttpsError } from './http.js';
 
 export type Doc = Record<string, unknown>;
 export interface Tx { get(path: string): Promise<Doc | null>; set(path: string, data: Doc): void; delete(path: string): void }

@@ -1,14 +1,14 @@
 /** Operaciones del niño. Siempre con la sesión de kids de ese perfil; el servidor decide cuánto se gana y qué es suyo. */
-import { DAILY_CAPS, MAX_PING_SECONDS, playOutcome, rng, rollEgg, clampStars } from '../../../shared/rules';
-import type { GameId } from '../../../shared/types';
+import { DAILY_CAPS, MAX_PING_SECONDS, playOutcome, rng, rollEgg, clampStars } from '../../../shared/rules.js';
+import type { GameId } from '../../../shared/types.js';
 import {
   asDoc, assertTime, getCatalog, loadChild, placeAllowed, pushRecent, rollDay, timeLeft, toKidState, validAvatar, type ChildDoc,
-} from '../domain/child';
-import { completeMission, eggIdForPlace } from '../domain/missions';
-import { signChildSession, verifyChildSession } from '../lib/auth';
-import { HttpsError } from '../lib/http';
-import { bump, normalizeCode, rateLimit, sha256 } from '../lib/util';
-import type { Ctx } from './ctx';
+} from '../domain/child.js';
+import { completeMission, eggIdForPlace } from '../domain/missions.js';
+import { signChildSession, verifyChildSession } from '../lib/auth.js';
+import { HttpsError } from '../lib/http.js';
+import { bump, normalizeCode, rateLimit, sha256 } from '../lib/util.js';
+import type { Ctx } from './ctx.js';
 import { randomInt } from 'node:crypto';
 
 /** Carga el perfil de la sesión y revisa que siga vigente (no revocada). */

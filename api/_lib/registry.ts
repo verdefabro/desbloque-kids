@@ -1,8 +1,8 @@
-import type { Handler } from './handlers/ctx';
-import * as G from './handlers/guardian';
-import * as K from './handlers/kid';
-import * as A from './handlers/admin';
-import * as P from './handlers/publicApi';
+import type { Handler } from './handlers/ctx.js';
+import * as G from './handlers/guardian.js';
+import * as K from './handlers/kid.js';
+import * as A from './handlers/admin.js';
+import * as P from './handlers/publicApi.js';
 
 export const handlers: Record<string, Handler> = {
   // público
