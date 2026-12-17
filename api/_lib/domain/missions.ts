@@ -1,6 +1,6 @@
-import type { Mission } from '../../../shared/types';
-import type { ChildDoc } from './child';
-import { pushRecent } from './child';
+import type { Mission } from '../../../shared/types.js';
+import type { ChildDoc } from './child.js';
+import { pushRecent } from './child.js';
 
 export const eggIdForPlace = (placeId: string) => `huevo-${placeId}`;
 

@@ -6,7 +6,7 @@
  *  2) NIÑO: sesión propia de kids (JWT HS256, 8 h) emitida por este servidor para un perfil concreto. No hay cuenta ni contraseña.
  */
 import { SignJWT, createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import { HttpsError } from './http';
+import { HttpsError } from './http.js';
 
 export interface Guardian { uid: string; authTime: number; emailVerified: boolean }
 

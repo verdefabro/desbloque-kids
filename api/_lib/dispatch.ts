@@ -1,7 +1,7 @@
-import { handlers } from './registry';
-import { HttpsError } from './lib/http';
-import { getStore, type Store } from './lib/store';
-import { ipHash } from './lib/util';
+import { handlers } from './registry.js';
+import { HttpsError } from './lib/http.js';
+import { getStore, type Store } from './lib/store.js';
+import { ipHash } from './lib/util.js';
 
 export interface DispatchResult { status: number; body: unknown }
 export interface ClientInfo { ip?: string | null }

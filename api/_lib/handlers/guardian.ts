@@ -1,12 +1,12 @@
 /** Operaciones del adulto responsable. Siempre exigen su sesión de desbloque.ar y que el perfil sea suyo. */
-import { MAX_CHILDREN } from '../../../shared/types';
-import type { ChildSettings } from '../../../shared/types';
-import { CONSENT_VERSION, asDoc, getCatalog, loadChild, newChild, pendingOf, pushRecent, rollDay, toChildView, totalEggs, validAge, validNickname, validSettings, type ChildDoc } from '../domain/child';
-import { completeMission } from '../domain/missions';
-import { signChildSession, verifyGuardian, requireFresh } from '../lib/auth';
-import { HttpsError } from '../lib/http';
-import { audit, bump, idArg, newCode, newId, rateLimit, sha256 } from '../lib/util';
-import type { Ctx } from './ctx';
+import { MAX_CHILDREN } from '../../../shared/types.js';
+import type { ChildSettings } from '../../../shared/types.js';
+import { CONSENT_VERSION, asDoc, getCatalog, loadChild, newChild, pendingOf, pushRecent, rollDay, toChildView, totalEggs, validAge, validNickname, validSettings, type ChildDoc } from '../domain/child.js';
+import { completeMission } from '../domain/missions.js';
+import { signChildSession, verifyGuardian, requireFresh } from '../lib/auth.js';
+import { HttpsError } from '../lib/http.js';
+import { audit, bump, idArg, newCode, newId, rateLimit, sha256 } from '../lib/util.js';
+import type { Ctx } from './ctx.js';
 
 async function guardianOf(c: Ctx) { return verifyGuardian(c.authorization); }
 

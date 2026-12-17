@@ -1,11 +1,11 @@
-import { BODY_COLORS, DEFAULT_AVATAR, FREE_ITEM_IDS } from '../../../shared/catalog';
-import { buildCatalog, DEFAULT_FLAGS, type Catalog, type ContentOverride, type Flags } from '../../../shared/content';
-import { levelFromStars, limitSeconds, todayKey } from '../../../shared/rules';
+import { BODY_COLORS, DEFAULT_AVATAR, FREE_ITEM_IDS } from '../../../shared/catalog.js';
+import { buildCatalog, DEFAULT_FLAGS, type Catalog, type ContentOverride, type Flags } from '../../../shared/content.js';
+import { levelFromStars, limitSeconds, todayKey } from '../../../shared/rules.js';
 import {
   DEFAULT_SETTINGS, NICKNAME_MAX, type ActivityEvent, type AgeBand, type AvatarConfig, type ChildSettings, type ChildView, type KidState, type PendingApproval, AGE_BANDS, SLOTS,
-} from '../../../shared/types';
-import { HttpsError } from '../lib/http';
-import type { Doc, Store } from '../lib/store';
+} from '../../../shared/types.js';
+import { HttpsError } from '../lib/http.js';
+import type { Doc, Store } from '../lib/store.js';
 
 /** Documento children/{id}. Datos mínimos: apodo, franja de edad (nunca fecha de nacimiento) y el progreso de juego. */
 export interface ChildDoc {
@@ -21,7 +21,7 @@ export interface ChildDoc {
   sessionVersion: number; activeCode: string | null; createdAt: number; lastSeenAt: number | null;
 }
 
-export { CONSENT_VERSION } from './consent-version';
+export { CONSENT_VERSION } from './consent-version.js';
 
 export function newChild(id: string, guardianUid: string, nickname: string, ageBand: AgeBand, now: number): ChildDoc {
   return {

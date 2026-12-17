@@ -2,7 +2,7 @@
  * Catálogo base de desbloque.kids. Todo es contenido (no lógica): el panel administrativo puede sumar, editar y
  * desactivar elementos (ver content.ts) sin tocar el código.
  */
-import type { Accessory, Character, EggType, GameMeta, HiddenObject, Mission, Place, Rarity, Slot } from './types';
+import type { Accessory, Character, EggType, GameMeta, HiddenObject, Mission, Place, Rarity, Slot } from './types.js';
 
 export const BODY_COLORS = ['#7057F5', '#F2673F', '#2EABA1', '#E8A55B', '#F2C94C', '#4C9BE8', '#E86FA8', '#6BCB77'];
 

@@ -1,10 +1,10 @@
-import { publicCatalog } from '../../../shared/content';
-import { todayKey } from '../../../shared/rules';
-import { getCatalog } from '../domain/child';
-import { verifyChildSession } from '../lib/auth';
-import { HttpsError } from '../lib/http';
-import { rateLimit } from '../lib/util';
-import type { Ctx } from './ctx';
+import { publicCatalog } from '../../../shared/content.js';
+import { todayKey } from '../../../shared/rules.js';
+import { getCatalog } from '../domain/child.js';
+import { verifyChildSession } from '../lib/auth.js';
+import { HttpsError } from '../lib/http.js';
+import { rateLimit } from '../lib/util.js';
+import type { Ctx } from './ctx.js';
 
 export async function publicCatalogOp(c: Ctx) {
   const { cat, flags } = await getCatalog(c.store, c.now);

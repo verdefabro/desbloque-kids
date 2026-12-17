@@ -1,6 +1,6 @@
 /** Lógica pura de los minijuegos: tableros, secuencias y puntuación. Las pantallas (web/src/games) solo dibujan y reciben toques. */
-import { rng, shuffle } from './rules';
-import type { AgeBand } from './types';
+import { rng, shuffle } from './rules.js';
+import type { AgeBand } from './types.js';
 
 export interface Difficulty { level: 1 | 2 | 3 }
 export const clampLevel = (n: number, max: number): 1 | 2 | 3 => Math.min(max, Math.max(1, Math.floor(n) || 1)) as 1 | 2 | 3;
