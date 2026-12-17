@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /padres
+Disallow: /jugar
+Disallow: /mundo
+Disallow: /lugar/
+Disallow: /juego/
+Disallow: /admin
+Disallow: /api/

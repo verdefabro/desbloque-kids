@@ -1,0 +1,17 @@
+name: Retención de datos
+# Borra perfiles inactivos (18 meses), auditoría vieja (12 meses) y códigos vencidos. Requiere el secreto KIDS_FIREBASE_SERVICE_ACCOUNT.
+on:
+  schedule: [{ cron: '17 6 1 * *' }]
+  workflow_dispatch:
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run purge
+        env:
+          NODE_ENV: production
+          KIDS_FIREBASE_SERVICE_ACCOUNT: ${{ secrets.KIDS_FIREBASE_SERVICE_ACCOUNT }}

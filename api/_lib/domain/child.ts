@@ -21,7 +21,7 @@ export interface ChildDoc {
   sessionVersion: number; activeCode: string | null; createdAt: number; lastSeenAt: number | null;
 }
 
-export const CONSENT_VERSION = '2026-12-v1';
+export { CONSENT_VERSION } from './consent-version';
 
 export function newChild(id: string, guardianUid: string, nickname: string, ageBand: AgeBand, now: number): ChildDoc {
   return {

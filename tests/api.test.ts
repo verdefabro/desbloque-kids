@@ -344,7 +344,7 @@ describe('verificación real del token de desbloque.ar', () => {
     const good = await generateKeyPair('RS256'); const evil = await generateKeyPair('RS256');
     const jwk = { ...(await exportJWK(good.publicKey)), alg: 'RS256', use: 'sig', kid: 'k1' };
     setJwksForTests(createLocalJWKSet({ keys: [jwk] }));
-    const mk = (key: CryptoKey, o: { iss?: string; aud?: string; exp?: string; verified?: boolean; sub?: string; kid?: string } = {}) =>
+    const mk = (key: Parameters<SignJWT['sign']>[0], o: { iss?: string; aud?: string; exp?: string; verified?: boolean; sub?: string; kid?: string } = {}) =>
       new SignJWT({ email_verified: o.verified ?? true, auth_time: Math.floor(Date.now() / 1000) - 30 })
         .setProtectedHeader({ alg: 'RS256', kid: o.kid ?? 'k1' }).setSubject(o.sub ?? 'uid-1').setIssuer(o.iss ?? `https://securetoken.google.com/${PID}`)
         .setAudience(o.aud ?? PID).setIssuedAt().setExpirationTime(o.exp ?? '1h').sign(key);

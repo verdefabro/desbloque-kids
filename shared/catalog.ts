@@ -141,7 +141,7 @@ export const GAMES: GameMeta[] = [
   { id: 'preguntas', name: 'Preguntas del laboratorio', placeId: 'laboratorio', blurb: 'Poné a prueba lo que sabés.', ageBands: ['7-9', '10-12'], active: true },
   { id: 'asociacion', name: 'Quién hace qué', placeId: 'ciudad', blurb: 'Unir a cada persona con lo que hace.', ageBands: ['4-6', '7-9', '10-12'], active: true },
   { id: 'animales', name: '¿Qué animal es?', placeId: 'animales', blurb: 'Reconocé a cada animal.', ageBands: ['4-6', '7-9', '10-12'], active: true },
-  { id: 'diferencias', name: 'Siete diferencias', placeId: 'isla', blurb: 'Dos islas casi iguales. ¿Qué cambió?', ageBands: ['4-6', '7-9', '10-12'], active: true },
+  { id: 'diferencias', name: 'Encontrá las diferencias', placeId: 'isla', blurb: 'Dos islas casi iguales. ¿Qué cambió?', ageBands: ['4-6', '7-9', '10-12'], active: true },
   { id: 'naturaleza', name: 'Cuidemos el ambiente', placeId: 'jardin', blurb: 'Separá los residuos y cuidá la naturaleza.', ageBands: ['4-6', '7-9', '10-12'], active: true },
 ];
 
