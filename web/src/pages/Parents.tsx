@@ -7,7 +7,7 @@ import { authConfigured, currentUser, getToken, isDevAuth, reauthenticate, signI
 import { saveChildToken } from '../lib/childSession';
 import { CONSENT_TEXT, CONSENT_VERSION } from '../lib/consent';
 import { useCatalog, type PublicCatalog } from '../lib/kid';
-import { todayKey } from '../../../shared/rules';
+import Stats from './ParentStats';
 
 interface Me { consent: { required: string; accepted: boolean }; children: ChildView[]; max: number; signups: boolean }
 const fmt = (s: number) => {
@@ -28,7 +28,6 @@ const ago = (ts: number | null) => {
   return d === 1 ? 'jugó ayer' : `jugó hace ${d} días`;
 };
 const when = (ts: number) => new Date(ts).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const dayLabel = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '');
 
 /** Traduce un evento técnico del registro del chico a una frase que entienda un adulto. */
 function eventText(e: { type: string; ref: string }, cat: PublicCatalog): string {
@@ -171,9 +170,9 @@ function Panel({ onOut }: { onOut: () => void }) {
                 <i style={{ width: lim ? `${pct}%` : c.todaySeconds ? '100%' : '0%' }} />
               </div>
               <p className="timetxt">Hoy: <b>{fmt(c.todaySeconds)}</b>{lim ? <> de {c.settings.dailyMinutes} min{full && ' · llegó al límite'}</> : ' · sin límite diario'}</p>
-              <p className="stats">⭐ {c.stars} estrellas · 🥚 {c.eggs} huevos · 🎯 {c.missionsDone} misiones</p>
+              <ul className="chips" aria-label="Progreso"><li><b>⭐ {c.stars}</b> estrellas</li><li><b>🎯 {c.missionsDone}</b> misiones</li><li><b>🎒 {c.owned}</b> accesorios</li><li><b>🥚 {c.eggs}</b> huevos</li></ul>
               <div className="row start">
-                <button className="btn small" onClick={() => setView({ kind: 'activity', id: c.id })}>Ver actividad</button>
+                <button className="btn small" onClick={() => setView({ kind: 'activity', id: c.id })}>📊 Ver estadísticas</button>
                 <button className="btn small ghost" onClick={() => setView({ kind: 'settings', id: c.id })}>Límites y ajustes</button>
               </div>
               <details className="more"><summary>Jugar con {c.nickname} / otro dispositivo</summary>
@@ -255,7 +254,7 @@ function Drawer({ view, me, onClose, run }: { view: { kind: 'settings' | 'activi
   const dirty = nick.trim() !== child.nickname || age !== child.ageBand || JSON.stringify(s) !== JSON.stringify(child.settings);
   const noPlaces = catalog.places.every((p) => !allowed(p.id));
   return (
-    <section className="drawer" aria-label={view.kind === 'settings' ? 'Ajustes' : 'Actividad'} ref={ref}>
+    <section className="drawer" aria-label={view.kind === 'settings' ? 'Ajustes' : 'Estadísticas'} ref={ref}>
       <button className="pill" onClick={onClose}>✕ Cerrar</button>
       {view.kind === 'settings' ? (
         <>
@@ -292,38 +291,10 @@ function Drawer({ view, me, onClose, run }: { view: { kind: 'settings' | 'activi
         </>
       ) : (
         <>
-          <h2 tabIndex={-1}>Actividad de {child.nickname}</h2>
-          {!act ? <p><span className="spinner" /> Cargando…</p> : <Activity child={child} act={act} cat={catalog} />}
+          <h2 tabIndex={-1}>Estadísticas de {child.nickname}</h2>
+          {!act ? <p><span className="spinner" /> Cargando…</p> : <Stats child={child} act={act} cat={catalog} eventText={eventText} />}
         </>
       )}
     </section>
-  );
-}
-
-function Activity({ child, act, cat }: { child: ChildView; act: any; cat: PublicCatalog }) {
-  // Últimos 7 días, incluidos los que no jugó (con el mismo corte de día que usa el servidor).
-  const usage: Record<string, number> = Object.fromEntries(act.usage.map((u: any) => [u.day, u.seconds]));
-  const days = Array.from({ length: 7 }, (_, i) => todayKey(Date.now() - (6 - i) * 86_400_000));
-  const secs = days.map((d) => usage[d] ?? 0); const max = Math.max(60, ...secs); const total = secs.reduce((a, b) => a + b, 0); const played = secs.filter(Boolean).length;
-  const lim = child.settings.dailyMinutes * 60;
-  const missions: any[] = act.missions;
-  return (
-    <>
-      <div className="statgrid">
-        <div><b>⭐ {child.stars}</b>estrellas</div><div><b>🥚 {act.eggs}</b>huevos sin abrir</div><div><b>🎯 {child.missionsDone}</b>misiones listas</div><div><b>🎒 {child.owned}</b>accesorios</div>
-      </div>
-      <h3>Tiempo de juego, últimos 7 días</h3>
-      <div className="bars" role="img" aria-label={`Jugó ${fmt(total)} en total en la última semana`}>
-        {days.map((d, i) => <div key={d} className="bar"><span className="bval">{secs[i] ? fmt(secs[i]) : ''}</span><i className={lim && secs[i] >= lim ? 'full' : ''} style={{ height: `${Math.max(secs[i] ? 6 : 2, (secs[i] / max) * 100)}%` }} /><span className="bday">{i === 6 ? 'hoy' : dayLabel(d)}</span></div>)}
-      </div>
-      <p className="muted">{played === 0 ? 'No jugó en la última semana.' : <>Jugó <b>{played}</b> {played === 1 ? 'día' : 'días'} · promedio <b>{fmt(Math.round(total / played))}</b> por día de juego.</>}</p>
-      {missions.length > 0 && <>
-        <h3>Misiones</h3>
-        <ul className="audit">{missions.map((m) => <li key={m.id}>{m.done ? '✅' : m.waiting.length ? '✋' : '🔄'} <b>{cat.missions.find((x) => x.id === m.id)?.title ?? m.id}</b> <span className="muted">· {m.done ? 'completada' : m.waiting.length ? 'espera tu aprobación' : 'en curso'}</span></li>)}</ul>
-      </>}
-      <h3>Lo último que hizo</h3>
-      {act.recent.length === 0 ? <p className="muted">Todavía no hizo nada.</p> :
-        <ul className="audit">{act.recent.slice(0, 12).map((r: any, i: number) => <li key={i}><span className="muted">{when(r.at)}</span> · {eventText(r, cat)}</li>)}</ul>}
-    </>
   );
 }
