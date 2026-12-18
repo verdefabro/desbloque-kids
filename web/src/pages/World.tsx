@@ -30,7 +30,7 @@ export default function World() {
             const hasEgg = !!state.eggInv[`huevo-${p.id}`];
             const found = catalog.hidden.filter((h) => h.placeId === p.id && state.foundToday.includes(h.id)).length;
             return (
-              <Link key={p.id} to={ok ? `/lugar/${p.id}` : '#'} className={`place ${ok ? '' : 'locked'}`} style={{ left: `${p.x}%`, top: `${p.y}%`, ['--c' as string]: p.color }} aria-disabled={!ok} onClick={(e) => { if (!ok) e.preventDefault(); }}>
+              <Link key={p.id} to={ok ? `/lugar/${p.id}` : '#'} className={`place ${ok ? '' : 'locked'}`} style={{ left: `${Math.min(82, Math.max(18, p.x))}%`, top: `${Math.min(90, Math.max(10, p.y))}%`, ['--c' as string]: p.color }} aria-disabled={!ok} onClick={(e) => { if (!ok) e.preventDefault(); }}>
                 <span className="medal">{ok ? <Glyph name={ICON[p.id] ?? 'star'} size={34} /> : '🔒'}{hasEgg && <i className="eggdot">🥚</i>}</span>
                 <span className="plabel">{p.name}</span>
                 {ok && found > 0 && <span className="pfound">{found} hallazgo{found > 1 ? 's' : ''} hoy</span>}
@@ -42,9 +42,9 @@ export default function World() {
           <div className="wander w3"><Character id="firu" size={64} anim="hop" /></div>
         </div>
         <nav className="quick">
-          <Link className="btn" to="/misiones">🐾 Misiones</Link>
-          <Link className="btn" to="/avatar">🎨 Mi personaje</Link>
-          <Link className="btn" to="/coleccion">🥚 Colección{eggs ? ` (${eggs} para abrir)` : ''}</Link>
+          <Link className="btn" to="/misiones"><span aria-hidden>🐾</span><b>Misiones</b></Link>
+          <Link className="btn" to="/avatar"><span aria-hidden>🎨</span><b>Mi personaje</b></Link>
+          <Link className="btn" to="/coleccion"><span aria-hidden>🥚</span><b>Colección</b>{eggs > 0 && <i className="qbadge">{eggs}</i>}</Link>
         </nav>
       </main>
     </div>
