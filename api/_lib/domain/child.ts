@@ -1,5 +1,6 @@
 import { BODY_COLORS, DEFAULT_AVATAR, FREE_ITEM_IDS } from '../../../shared/catalog.js';
 import { buildCatalog, DEFAULT_FLAGS, type Catalog, type ContentOverride, type Flags } from '../../../shared/content.js';
+import { availableFaces, pickFace } from '../../../shared/faces.js';
 import { levelFromStars, limitSeconds, todayKey } from '../../../shared/rules.js';
 import {
   DEFAULT_SETTINGS, NICKNAME_MAX, type ActivityEvent, type AgeBand, type AvatarConfig, type ChildSettings, type ChildView, type KidState, type PendingApproval, AGE_BANDS, SLOTS,
@@ -19,13 +20,16 @@ export interface ChildDoc {
   usageHistory: { day: string; seconds: number }[];
   recent: ActivityEvent[];
   sessionVersion: number; activeCode: string | null; createdAt: number; lastSeenAt: number | null;
+  /** true cuando la cara ya fue sorteada o elegida; los perfiles anteriores a la función no lo tienen y se resuelven una sola vez. */
+  faceRolled?: boolean;
 }
 
 export { CONSENT_VERSION } from './consent-version.js';
 
-export function newChild(id: string, guardianUid: string, nickname: string, ageBand: AgeBand, now: number): ChildDoc {
+/** `face`: cara inicial ya sorteada entre las que tiene un perfil nuevo (las gratis). Sin ella queda la cara por defecto. */
+export function newChild(id: string, guardianUid: string, nickname: string, ageBand: AgeBand, now: number, face?: string | null): ChildDoc {
   return {
-    id, guardianUid, nickname, ageBand, avatar: { ...DEFAULT_AVATAR } as AvatarConfig, settings: { ...DEFAULT_SETTINGS },
+    id, guardianUid, nickname, ageBand, avatar: { ...DEFAULT_AVATAR, ...(face ? { face } : {}) } as AvatarConfig, faceRolled: true, settings: { ...DEFAULT_SETTINGS },
     stars: 0, eggInv: {}, stardust: 0, owned: [...FREE_ITEM_IDS], missions: {}, gamesBest: {},
     plays: { day: todayKey(now), byGame: {}, eggsFromGames: 0 }, found: { day: todayKey(now), ids: [] },
     usage: { day: todayKey(now), seconds: 0 }, usageHistory: [], recent: [], sessionVersion: 1, activeCode: null, createdAt: now, lastSeenAt: null,
@@ -120,6 +124,35 @@ export function validAvatar(v: unknown, owned: ReadonlySet<string>, cat: Catalog
   }
   if (!out.face) throw new HttpsError('invalid-argument', 'Elegí un rostro.');
   return out;
+}
+
+/** Cara sorteada para un perfil nuevo: solo entre las que ya tiene desde el principio (las gratuitas). */
+export function initialFace(cat: Catalog, rand: () => number): string | null {
+  return pickFace(availableFaces(cat.accessories, new Set(FREE_ITEM_IDS)), rand);
+}
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Compatibilidad con perfiles anteriores. Se resuelve una sola vez por perfil (después queda `faceRolled`):
+ *  - sin cara, o con una que ya no es válida o no es suya → se le sortea una;
+ *  - avatar todavía intacto (idéntico al de fábrica, nunca personalizado) → se le sortea una;
+ *  - cualquier avatar personalizado conserva su cara y todos sus accesorios.
+ * No toca estrellas, huevos, colección ni ningún otro dato. Devuelve true si cambió algo y hay que guardar.
+ */
+export function ensureFace(ch: ChildDoc, cat: Catalog, rand: () => number): boolean {
+  if (ch.faceRolled) return false;
+  const owned = new Set(ch.owned);
+  const faces = availableFaces(cat.accessories, owned);
+  const cur = ch.avatar?.face;
+  const valid = !!cur && faces.includes(cur);
+  const untouched = sameJson(ch.avatar, DEFAULT_AVATAR);
+  if (!valid || untouched) {
+    const next = pickFace(faces, rand);
+    if (next) ch.avatar = { ...(ch.avatar ?? { color: DEFAULT_AVATAR.color }), face: next };
+  }
+  ch.faceRolled = true;
+  return true;
 }
 
 // ---------- Catálogo y banderas con caché corta por instancia ----------
