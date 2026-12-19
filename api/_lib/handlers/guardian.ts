@@ -1,7 +1,9 @@
 /** Operaciones del adulto responsable. Siempre exigen su sesión de desbloque.ar y que el perfil sea suyo. */
+import { randomInt } from 'node:crypto';
+import { rng } from '../../../shared/rules.js';
 import { MAX_CHILDREN } from '../../../shared/types.js';
 import type { ChildSettings } from '../../../shared/types.js';
-import { CONSENT_VERSION, asDoc, getCatalog, loadChild, newChild, pendingOf, pushRecent, rollDay, toChildView, totalEggs, validAge, validNickname, validSettings, type ChildDoc } from '../domain/child.js';
+import { CONSENT_VERSION, asDoc, getCatalog, initialFace, loadChild, newChild, pendingOf, pushRecent, rollDay, toChildView, totalEggs, validAge, validNickname, validSettings, type ChildDoc } from '../domain/child.js';
 import { completeMission } from '../domain/missions.js';
 import { signChildSession, verifyGuardian, requireFresh } from '../lib/auth.js';
 import { HttpsError } from '../lib/http.js';
@@ -43,7 +45,7 @@ async function requireConsent(c: Ctx, uid: string) {
 export async function childCreate(c: Ctx) {
   const g = await guardianOf(c);
   await requireConsent(c, g.uid);
-  const { flags } = await getCatalog(c.store, c.now);
+  const { cat, flags } = await getCatalog(c.store, c.now);
   if (!flags.signups) throw new HttpsError('failed-precondition', 'Por ahora no se pueden crear perfiles nuevos.');
   const nickname = validNickname(c.data.nickname), age = validAge(c.data.ageBand);
   await rateLimit(c.store, `childCreate:${g.uid}`, 10, 3600, c.now);
@@ -51,7 +53,7 @@ export async function childCreate(c: Ctx) {
   // El tope se controla dentro de la transacción de la lista actual para que dos pedidos simultáneos no lo superen.
   const kids = await myChildren(c, g.uid);
   if (kids.length >= MAX_CHILDREN) throw new HttpsError('failed-precondition', `Podés tener hasta ${MAX_CHILDREN} perfiles infantiles.`);
-  const child = newChild(id, g.uid, nickname, age, c.now);
+  const child = newChild(id, g.uid, nickname, age, c.now, initialFace(cat, rng(randomInt(2 ** 31))));
   await c.store.set(`children/${id}`, asDoc(child));
   await audit(c.store, { guardianUid: g.uid, childId: id, action: 'child.created', meta: { ageBand: age } }, c.now);
   await bump(c.store, 'children'); await bump(c.store, 'byAge', 1, age);

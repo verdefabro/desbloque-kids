@@ -142,8 +142,13 @@ input[type=range]{padding:0;min-height:0}
 .item{font:inherit;display:grid;justify-items:center;gap:2px;background:#fff;border:3px solid var(--night);border-radius:16px;padding:6px;cursor:pointer;min-height:60px}
 .item small{font-size:.7rem;font-weight:700;text-align:center;line-height:1.1}.item.on{outline:4px solid var(--violet)}
 .item.r-rare{border-color:#2E7BD6}.item.r-epic{border-color:#8E3FD6;background:#F6EEFF}.item.r-legendary{border-color:#C99A1E;background:#FFF6D6}
+.itemgrid.faces{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.item.face{position:relative;align-content:center;min-height:84px;padding:4px;overflow:hidden}.item.face svg{width:100%;height:auto}
+.item.dice{font-size:2.2rem;min-height:84px;background:var(--soft)}.item.dice:active{transform:rotate(25deg)}
+.item .tick{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:var(--violet);color:#fff;border:2px solid var(--night);display:grid;place-content:center;font-weight:900;font-size:.95rem;line-height:1}
 .item.locked{background:#EEE;border-style:dashed;cursor:default}.secret{font-size:1.8rem;font-weight:900;opacity:.4;padding:12px 0}.none{padding:18px 0;font-weight:800}
-@media (max-width:720px){.avatarlayout{grid-template-columns:1fr}.preview{position:static}}
+@media (max-width:720px){.avatarlayout{grid-template-columns:1fr}
+.preview{position:sticky;top:58px;z-index:5;background:var(--cream);padding:6px 0;grid-template-columns:132px 1fr;grid-template-areas:"av btn" "av msg";column-gap:14px;row-gap:4px;align-items:center;border-bottom:3px solid var(--soft)}
+.preview>svg{grid-area:av;width:132px;height:auto}.preview>.btn{grid-area:btn;align-self:end}.preview>p{grid-area:msg;align-self:start;margin:0;text-align:center}}
 .eggs{display:flex;gap:12px;flex-wrap:wrap}.eggbtn{font:inherit;display:grid;justify-items:center;background:#fff;border:3px solid var(--night);border-radius:20px;padding:12px 18px;cursor:pointer;box-shadow:var(--shadow)}.eggbtn.shake{animation:eggshake .35s infinite}
 @keyframes eggshake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
 .reveal{position:fixed;inset:0;z-index:50;background:rgba(23,21,43,.8);display:grid;place-content:center;justify-items:center;gap:8px;color:#fff;text-align:center;padding:20px;animation:pop .3s}

@@ -15,7 +15,7 @@ export type Slot =
   | 'headphones' | 'accessory' | 'frame' | 'background' | 'companion';
 export const SLOTS: Slot[] = ['face', 'glasses', 'headwear', 'scarf', 'necklace', 'clothes', 'headphones', 'accessory', 'frame', 'background', 'companion'];
 export const SLOT_LABEL: Record<Slot, string> = {
-  face: 'Rostros', glasses: 'Anteojos', headwear: 'Gorros y sombreros', scarf: 'Bufandas', necklace: 'Collares', clothes: 'Ropa',
+  face: 'Caras', glasses: 'Anteojos', headwear: 'Gorros y sombreros', scarf: 'Bufandas', necklace: 'Collares', clothes: 'Ropa',
   headphones: 'Auriculares', accessory: 'Accesorios', frame: 'Marcos', background: 'Fondos', companion: 'Compañeros',
 };
 

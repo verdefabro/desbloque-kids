@@ -2,7 +2,7 @@
 import { DAILY_CAPS, MAX_PING_SECONDS, playOutcome, rng, rollEgg, clampStars } from '../../../shared/rules.js';
 import type { GameId } from '../../../shared/types.js';
 import {
-  asDoc, assertTime, getCatalog, loadChild, placeAllowed, pushRecent, rollDay, timeLeft, toKidState, validAvatar, type ChildDoc,
+  asDoc, assertTime, ensureFace, getCatalog, loadChild, placeAllowed, pushRecent, rollDay, timeLeft, toKidState, validAvatar, type ChildDoc,
 } from '../domain/child.js';
 import { completeMission, eggIdForPlace } from '../domain/missions.js';
 import { signChildSession, verifyChildSession } from '../lib/auth.js';
@@ -37,6 +37,7 @@ async function mutate<T>(c: Ctx, opts: { enforceTime?: boolean }, fn: (ch: Child
 export async function kidRedeemCode(c: Ctx) {
   const code = normalizeCode(c.data.code);
   await rateLimit(c.store, `redeem:${c.ipHash ?? 'anon'}`, 12, 600, c.now);
+  const { cat } = await getCatalog(c.store, c.now);
   if (code.length !== 8) throw new HttpsError('invalid-argument', 'El código tiene 8 letras y números.');
   const hash = sha256(code);
   const res = await c.store.transact(async (tx) => {
@@ -45,15 +46,29 @@ export async function kidRedeemCode(c: Ctx) {
     const cur = await tx.get(`children/${link.childId}`);
     if (!cur) throw new HttpsError('not-found', 'El perfil ya no existe.');
     tx.delete(`linkCodes/${hash}`); // de un solo uso
-    tx.set(`children/${link.childId}`, { ...cur, activeCode: null });
-    return cur as unknown as ChildDoc;
+    const ch = cur as unknown as ChildDoc;
+    ensureFace(ch, cat, rng(randomInt(2 ** 31))); // perfiles anteriores: cara inicial, una sola vez
+    tx.set(`children/${link.childId}`, { ...asDoc(ch), activeCode: null });
+    return ch;
   });
   await bump(c.store, 'sessionsOpened');
   return { token: await signChildSession({ childId: res.id, guardianUid: res.guardianUid, sv: res.sessionVersion }), state: toKidState(res, c.now) };
 }
 
 export async function kidState(c: Ctx) {
-  const ch = await session(c);
+  let ch = await session(c);
+  if (!ch.faceRolled) {
+    // Perfil anterior a las caras al azar: se resuelve dentro de una transacción (dos dispositivos a la vez no se pisan)
+    // y solo se escriben el avatar y la marca; no cambia lastSeenAt ni ningún otro dato.
+    const { cat } = await getCatalog(c.store, c.now);
+    ch = await c.store.transact(async (tx) => {
+      const cur = await tx.get(`children/${ch.id}`);
+      if (!cur) return ch;
+      const fresh = cur as unknown as ChildDoc;
+      if (ensureFace(fresh, cat, rng(randomInt(2 ** 31)))) tx.set(`children/${fresh.id}`, asDoc(fresh));
+      return fresh;
+    });
+  }
   return { state: toKidState(ch, c.now) };
 }
 
@@ -67,6 +82,8 @@ export async function kidSaveAvatar(c: Ctx) {
   const { cat } = await getCatalog(c.store, c.now);
   const { state } = await mutate(c, {}, (ch) => {
     ch.avatar = validAvatar(c.data.avatar, new Set(ch.owned), cat);
+    ch.faceRolled = true;
+    if (ch.recent[0]?.type === 'avatar') ch.recent.shift(); // probar caras seguidas no llena la actividad de «guardó su personaje»
     pushRecent(ch, 'avatar', 'saved', c.now);
   });
   return { state };

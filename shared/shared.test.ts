@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACCESSORIES, EGGS, GAMES, HIDDEN, MISSIONS, PLACES } from './catalog';
 import { baseCatalog, buildCatalog, publicCatalog, validateContent } from './content';
 import { ASSOC_BANK, animalRound, diffCount, isSolvedBoard, makeDifferences, makeSequence, memoryDeck, slideMove, slidingStart, wasteFor, bins, hiddenLayout } from './games';
+import { availableFaces, pickFace } from './faces';
 import { pickQuestions, QUESTIONS } from './quiz';
 import { DAILY_CAPS, levelFromStars, playOutcome, rng, rollEgg, todayKey } from './rules';
 
@@ -149,5 +150,22 @@ describe('minijuegos', () => {
     const l = hiddenLayout(7, 8);
     expect(l).toHaveLength(8);
     for (const o of l) { expect(o.x).toBeGreaterThan(0); expect(o.x).toBeLessThan(100); }
+  });
+});
+
+describe('caras: selección', () => {
+  const ids = ['a', 'b', 'c'];
+  it('elige siempre una de la lista, con cualquier valor del azar', () => {
+    for (const r of [0, 0.34, 0.67, 0.999999]) expect(ids).toContain(pickFace(ids, () => r));
+    expect(pickFace(ids, () => 0)).toBe('a'); expect(pickFace(ids, () => 0.999999)).toBe('c');
+  });
+  it('al volver a sortear evita la cara actual cuando hay otra', () => {
+    for (let i = 0; i < 50; i++) expect(pickFace(ids, Math.random, 'b')).not.toBe('b');
+    expect(pickFace(['solo'], Math.random, 'solo')).toBe('solo');
+    expect(pickFace([], Math.random)).toBeNull();
+  });
+  it('solo cuenta las caras activas que el niño tiene', () => {
+    const items = ACCESSORIES.map((a) => (a.id === 'face-guino' ? { ...a, active: false } : a));
+    expect(availableFaces(items, new Set(['face-feliz', 'face-guino', 'face-estrellas', 'hw-gorro']))).toEqual(['face-feliz', 'face-estrellas']);
   });
 });

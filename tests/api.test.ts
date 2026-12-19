@@ -366,3 +366,106 @@ describe('verificación real del token de desbloque.ar', () => {
     await rejects('dev:admin'); delete process.env.VERCEL_ENV; delete process.env.KIDS_DEV_AUTH;
   });
 });
+
+describe('caras del avatar', () => {
+  const FREE_FACES = ['face-feliz', 'face-guino', 'face-sorpresa'];
+  const DEFAULT = { color: '#7057F5', face: 'face-feliz', background: 'bg-cielo', frame: 'fr-redondo' };
+  const stateOf = async (kid: string) => (await call('kidState', kid)).body.result.state;
+  /** Perfil de una versión anterior: avatar guardado tal cual, sin la marca `faceRolled`. */
+  async function legacy(avatar: object) {
+    const { childId, kid } = await family();
+    const d = { ...(await store.get(`children/${childId}`))! } as Record<string, unknown>;
+    delete d.faceRolled; d.avatar = avatar;
+    await store.set(`children/${childId}`, d as never);
+    return { childId, kid };
+  }
+
+  it('cada perfil nuevo recibe una cara al azar entre las que ya tiene, y es distinta de un perfil a otro', async () => {
+    const faces: string[] = [];
+    for (let i = 0; i < 15; i++) {
+      const { childId, kid } = await family(`u${i}`);
+      const saved = ((await store.get(`children/${childId}`))!.avatar as { face: string }).face;
+      expect(FREE_FACES).toContain(saved);
+      expect((await stateOf(kid)).avatar.face).toBe(saved);
+      faces.push(saved);
+    }
+    expect(new Set(faces).size).toBeGreaterThan(1);
+  });
+
+  it('la cara no cambia al volver a entrar, desde otro dispositivo ni al recargar', async () => {
+    const { childId, kid } = await family();
+    const first = (await stateOf(kid)).avatar.face;
+    for (let i = 0; i < 5; i++) expect((await stateOf(kid)).avatar.face).toBe(first);
+    const other = await call('childOpenSession', gToken('u1'), { childId }); // otro dispositivo
+    expect((await stateOf(`Bearer ${other.body.result.token}`)).avatar.face).toBe(first);
+  });
+
+  it('se puede cambiar de cara y se guarda; las caras que se ganan en huevos siguen siendo un premio', async () => {
+    const { childId, kid } = await family();
+    const before = await stateOf(kid);
+    const other = FREE_FACES.find((f) => f !== before.avatar.face)!;
+    const ok = await call('kidSaveAvatar', kid, { avatar: { ...before.avatar, face: other } });
+    expect(ok.status).toBe(200);
+    expect((await stateOf(kid)).avatar.face).toBe(other);
+    expect((await call('kidSaveAvatar', kid, { avatar: { ...before.avatar, face: 'face-estrellas' } })).status).toBe(400);
+    expect((await call('kidSaveAvatar', kid, { avatar: { ...before.avatar, face: 'hw-corona' } })).status).toBe(400);
+    expect((await stateOf(kid)).avatar.face).toBe(other);
+    expect(((await store.get(`children/${childId}`))!.avatar as { face: string }).face).toBe(other);
+  });
+
+  it('cambiar de cara no toca puntos, huevos, colección ni misiones', async () => {
+    const { childId, kid } = await family();
+    await call('kidFindHidden', kid, { objectId: 'bosque-huevo' });
+    await call('kidCompleteGame', kid, { gameId: 'pares', stars: 2 });
+    const pick = (d: any) => ({ stars: d.stars, eggInv: d.eggInv, stardust: d.stardust, owned: d.owned, missions: d.missions, gamesBest: d.gamesBest, plays: d.plays, found: d.found, usage: d.usage });
+    const before = pick((await store.get(`children/${childId}`))!);
+    const av = (await stateOf(kid)).avatar;
+    for (const f of FREE_FACES) await call('kidSaveAvatar', kid, { avatar: { ...av, face: f } });
+    expect(pick((await store.get(`children/${childId}`))!)).toEqual(before);
+  });
+
+  it('probar muchas caras seguidas no llena la actividad con eventos de avatar', async () => {
+    const { childId, kid } = await family();
+    const av = (await stateOf(kid)).avatar;
+    for (const f of [...FREE_FACES, ...FREE_FACES]) await call('kidSaveAvatar', kid, { avatar: { ...av, face: f } });
+    const recent = (await store.get(`children/${childId}`))!.recent as { type: string }[];
+    expect(recent.filter((e) => e.type === 'avatar')).toHaveLength(1);
+  });
+
+  describe('perfiles anteriores', () => {
+    it('un avatar que nunca se personalizó recibe una cara inicial, una sola vez', async () => {
+      const { childId, kid } = await legacy(DEFAULT);
+      const a = await stateOf(kid);
+      expect(FREE_FACES).toContain(a.avatar.face);
+      expect({ ...a.avatar, face: 'x' }).toEqual({ ...DEFAULT, face: 'x' });
+      expect((await store.get(`children/${childId}`))!.faceRolled).toBe(true);
+      for (let i = 0; i < 4; i++) expect((await stateOf(kid)).avatar.face).toBe(a.avatar.face);
+    });
+    it('un avatar personalizado conserva su cara y todos sus accesorios', async () => {
+      const mine = { color: '#2EABA1', face: 'face-guino', headwear: 'hw-gorro', necklace: 'nc-caracol', glasses: 'gl-redondos', background: 'bg-cielo', frame: 'fr-redondo' };
+      const { kid } = await legacy(mine);
+      expect((await stateOf(kid)).avatar).toEqual(mine);
+      // aunque la haya dejado igual a la de fábrica con la cara por defecto ya elegida a propósito, tras la migración queda fija
+      const custom = { ...DEFAULT, color: '#F2673F' };
+      const l2 = await legacy(custom);
+      expect((await stateOf(l2.kid)).avatar).toEqual(custom);
+    });
+    it('un avatar sin cara (o con una que no es suya) recibe una válida y conserva el resto', async () => {
+      const { kid } = await legacy({ color: '#4C9BE8', headwear: 'hw-gorra', background: 'bg-cielo', frame: 'fr-redondo' });
+      const a = (await stateOf(kid)).avatar;
+      expect(FREE_FACES).toContain(a.face); expect(a.headwear).toBe('hw-gorra'); expect(a.color).toBe('#4C9BE8');
+      const l2 = await legacy({ color: '#4C9BE8', face: 'face-estrellas', headwear: 'hw-gorra' });
+      expect(FREE_FACES).toContain((await stateOf(l2.kid)).avatar.face);
+    });
+    it('la migración no toca puntos, huevos, colección ni la última conexión', async () => {
+      const { childId, kid } = await legacy(DEFAULT);
+      await call('kidFindHidden', kid, { objectId: 'bosque-huevo' }); // ya migró acá; se vuelve a dejar como antes
+      const d = { ...(await store.get(`children/${childId}`))! } as Record<string, unknown>;
+      delete d.faceRolled; d.avatar = DEFAULT; await store.set(`children/${childId}`, d as never);
+      const strip = (x: any) => { const { avatar, faceRolled, ...rest } = x; return rest; };
+      const before = strip(await store.get(`children/${childId}`));
+      await stateOf(kid);
+      expect(strip(await store.get(`children/${childId}`))).toEqual(before);
+    });
+  });
+});

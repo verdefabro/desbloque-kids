@@ -24,7 +24,7 @@ export const ART: Record<string, Art> = {
   'face-happy': () => ({ front: <g><path d="M66 92 Q76 80 86 92" {...line} /><path d="M114 92 Q124 80 134 92" {...line} /><path d="M82 110 Q100 138 118 110Z" fill={INK} {...S} /><path d="M90 122 Q100 130 110 122 Q100 118 90 122Z" fill="#FF8FA3" /><circle cx="62" cy="108" r="8" fill="#FF9AA2" opacity=".75" /><circle cx="138" cy="108" r="8" fill="#FF9AA2" opacity=".75" /></g> }),
   'face-wink': () => ({ front: <g><path d="M66 92 Q76 80 86 92" {...line} /><path d="M114 88 Q124 100 134 88" {...line} /><path d="M82 110 Q100 134 118 110Z" fill={INK} {...S} /><circle cx="62" cy="108" r="8" fill="#FF9AA2" opacity=".75" /><circle cx="138" cy="108" r="8" fill="#FF9AA2" opacity=".75" /></g> }),
   'face-surprised': () => ({ front: <g><circle cx="76" cy="90" r="8" fill={INK} /><circle cx="124" cy="90" r="8" fill={INK} /><ellipse cx="100" cy="122" rx="9" ry="12" fill={INK} /><circle cx="60" cy="108" r="8" fill="#FF9AA2" opacity=".75" /><circle cx="140" cy="108" r="8" fill="#FF9AA2" opacity=".75" /></g> }),
-  'face-sleepy': () => ({ front: <g><path d="M66 94 H86" {...line} /><path d="M114 94 H134" {...line} /><path d="M90 118 Q100 124 110 118" {...line} /><text x="142" y="64" fontSize="22" fontWeight="800" fill={INK}>z</text><text x="154" y="48" fontSize="16" fontWeight="800" fill={INK}>z</text></g> }),
+  'face-sleepy': () => ({ front: <g><path d="M66 94 H86" {...line} /><path d="M114 94 H134" {...line} /><path d="M90 118 Q100 124 110 118" {...line} /><text x="140" y="126" fontSize="20" fontWeight="800" fill={INK}>z</text><text x="152" y="108" fontSize="14" fontWeight="800" fill={INK}>z</text></g> }),
   'face-cool': () => ({ front: <g><path d="M64 84 L88 80" {...line} /><circle cx="76" cy="94" r="6" fill={INK} /><circle cx="124" cy="94" r="6" fill={INK} /><path d="M112 82 L136 86" {...line} /><path d="M82 116 Q104 128 122 108" {...line} /></g> }),
   'face-star': () => ({ front: <g><path d={star(76, 92, 15)} fill="#F2C94C" {...S} strokeWidth={3.5} /><path d={star(124, 92, 15)} fill="#F2C94C" {...S} strokeWidth={3.5} /><path d="M82 112 Q100 136 118 112Z" fill={INK} {...S} /></g> }),
   // ---- Anteojos ----
@@ -95,18 +95,22 @@ const BGS: Record<string, ReactNode> = {
 };
 
 /** Dibuja el avatar completo. `items` es el catálogo (para mapear id → dibujo y color). */
-export function AvatarView({ config, items, size = 220, title }: { config: AvatarConfig; items: Accessory[]; size?: number; title?: string }) {
+/** Recorte de la lámina que muestra solo la cara (ojos y boca con aire alrededor). Sirve para las miniaturas del selector de caras. */
+const FACE_VIEW = { x: 40, y: 50, w: 160, h: 120 } as const;
+
+export function AvatarView({ config, items, size = 220, title, view = 'full' }: { config: AvatarConfig; items: Accessory[]; size?: number; title?: string; view?: 'full' | 'face' }) {
   const by = new Map(items.map((i) => [i.id, i]));
   const get = (slot: Slot) => { const id = config[slot]; return id ? by.get(id) : undefined; };
   const piece = (slot: Slot) => { const it = get(slot); const art = it && ART[it.artKey]; return art ? art(it!.tint) : null; };
-  const order: Slot[] = ['clothes', 'accessory', 'companion', 'headphones', 'necklace', 'scarf', 'glasses', 'headwear', 'face'];
+  // La cara va debajo de los anteojos: los ojos se ven a través de los cristales en lugar de pisar el marco.
+  const order: Slot[] = ['clothes', 'accessory', 'companion', 'headphones', 'necklace', 'scarf', 'face', 'glasses', 'headwear'];
   const parts = order.map((s) => [s, piece(s)] as const);
   const bg = get('background'), fr = get('frame');
   const uid = `a${(config.color + (config.face ?? '')).replace(/\W/g, '')}`;
   return (
-    <svg viewBox="0 0 240 280" width={size} height={(size * 280) / 240} role="img" aria-label={title ?? 'Avatar'} style={{ display: 'block' }}>
+    <svg viewBox={view === 'face' ? `${FACE_VIEW.x} ${FACE_VIEW.y} ${FACE_VIEW.w} ${FACE_VIEW.h}` : '0 0 240 280'} width={size} height={view === 'face' ? (size * FACE_VIEW.h) / FACE_VIEW.w : (size * 280) / 240} role="img" aria-label={title ?? 'Avatar'} style={{ display: 'block' }}>
       <defs><clipPath id={`${uid}-bg`}><rect width="240" height="280" rx="30" /></clipPath></defs>
-      <g clipPath={`url(#${uid}-bg)`}>{BGS[bg?.artKey ?? 'bg-sky'] ?? BGS['bg-sky']}</g>
+      {view === 'full' && <g clipPath={`url(#${uid}-bg)`}>{BGS[bg?.artKey ?? 'bg-sky'] ?? BGS['bg-sky']}</g>}
       <g transform="translate(20 28)">
         {/* El clip de la ropa usa el mismo contorno del cuerpo */}
         <defs><clipPath id="pinClip"><path d={PIN} /></clipPath></defs>
@@ -114,7 +118,7 @@ export function AvatarView({ config, items, size = 220, title }: { config: Avata
         <path d={PIN} fill={config.color} stroke={INK} strokeWidth="6" strokeLinejoin="round" />
         {parts.map(([s, p]) => p?.front && <g key={`f-${s}`}>{p.front}</g>)}
       </g>
-      {fr && FRAMES[fr.artKey]?.(fr.id)}
+      {view === 'full' && fr && FRAMES[fr.artKey]?.(fr.id)}
     </svg>
   );
 }
